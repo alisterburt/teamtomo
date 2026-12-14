@@ -1,0 +1,3 @@
+# Throwaway parity spike (not a package). Run with the separate env described in README.md.
+[tool.uv]
+managed = false
