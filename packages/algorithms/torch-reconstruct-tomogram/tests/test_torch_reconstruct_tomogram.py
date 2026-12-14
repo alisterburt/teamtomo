@@ -415,3 +415,62 @@ def test_no_highpass_without_preprocessing(tmp_path, monkeypatch):
     tilt_series = make_tilt_series(tmp_path)
     reconstruct_tomogram(tilt_series, (16, 16, 16), sidelength=8, preprocess=False)
     assert calls == []
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_reconstruct_subvolume_defaults_are_full_weighting_with_gridding(
+    device, tmp_path
+):
+    tilt_series = make_tilt_series(tmp_path, device)
+    point = torch.tensor([0.0, 0.0, 0.0], device=device)
+    default = reconstruct_subvolume(tilt_series, point, sidelength=8)
+    explicit = reconstruct_subvolume(
+        tilt_series, point, sidelength=8, weighting="full", gridding_correction=True
+    )
+    torch.testing.assert_close(default, explicit)
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_reconstruct_subvolume_clamped_weighting_damps_sparse_frequencies(
+    device, tmp_path
+):
+    # three tilts sample most of Fourier space with weight < 1: "full" boosts
+    # those voxels to full amplitude, "clamped" leaves them damped
+    tilt_series = make_tilt_series(tmp_path, device)
+    point = torch.tensor([0.0, 0.0, 0.0], device=device)
+    kw = {"sidelength": 8, "gridding_correction": False, "preprocess": False}
+    full = reconstruct_subvolume(tilt_series, point, weighting="full", **kw)
+    clamped = reconstruct_subvolume(tilt_series, point, weighting="clamped", **kw)
+    assert torch.isfinite(clamped).all()
+    assert not torch.allclose(full, clamped)
+    assert clamped.norm() < full.norm()
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_reconstruct_subvolume_gridding_correction_toggle(device, tmp_path):
+    tilt_series = make_tilt_series(tmp_path, device)
+    point = torch.tensor([0.0, 0.0, 0.0], device=device)
+    with_gc = reconstruct_subvolume(tilt_series, point, sidelength=8)
+    without = reconstruct_subvolume(
+        tilt_series, point, sidelength=8, gridding_correction=False
+    )
+    assert not torch.allclose(with_gc, without)
+    # sinc^2 <= 1, so dividing by it can only increase magnitudes
+    assert with_gc.abs().sum() > without.abs().sum()
+
+
+def test_reconstruct_subvolume_rejects_unknown_weighting(tmp_path):
+    tilt_series = make_tilt_series(tmp_path)
+    point = torch.tensor([0.0, 0.0, 0.0])
+    with pytest.raises(ValueError, match="weighting"):
+        reconstruct_subvolume(tilt_series, point, sidelength=8, weighting="unknown")
+
+
+def test_reconstruct_tomogram_forwards_weighting_options(tmp_path):
+    tilt_series = make_tilt_series(tmp_path)
+    kw = {"volume_shape": (8, 8, 8), "sidelength": 8}
+    default = reconstruct_tomogram(tilt_series, **kw)
+    clamped = reconstruct_tomogram(
+        tilt_series, weighting="clamped", gridding_correction=False, **kw
+    )
+    assert not torch.allclose(default, clamped)

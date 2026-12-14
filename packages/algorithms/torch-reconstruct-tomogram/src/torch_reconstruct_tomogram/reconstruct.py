@@ -1,7 +1,7 @@
 """(sub-)tomogram reconstruction in pytorch."""
 
 import functools
-from typing import Any
+from typing import Any, Literal
 
 import einops
 import numpy as np
@@ -17,6 +17,10 @@ from torch_tilt_series import (
 from torch_reconstruct_tomogram.projection import _extract_particle_tilt_series
 
 _PAD_FACTOR = 2.0
+_WEIGHT_EPS = 1e-3
+
+Weighting = Literal["full", "clamped"]
+_WEIGHTINGS = ("full", "clamped")
 
 
 def _writable(data):
@@ -54,8 +58,12 @@ def _reconstruct_subvolume(
     points_zyx: torch.Tensor,
     sidelength: int,
     output_pixel_spacing: float | None = None,
+    weighting: Weighting = "full",
+    gridding_correction: bool = True,
 ) -> torch.Tensor:
     """Reconstruct subvolume(s), given already-loaded images."""
+    if weighting not in _WEIGHTINGS:
+        raise ValueError(f"weighting must be one of {_WEIGHTINGS}, got {weighting!r}")
     device = images.device
     input_pixel_spacing = tilt_series.pixel_spacing  # raises if unset
     if output_pixel_spacing is None:
@@ -112,9 +120,12 @@ def _reconstruct_subvolume(
     )
 
     # one weight volume per position; elementwise (no boolean-mask gather/scatter
-    # or host sync). Weights at or below threshold become 1 so those voxels are
-    # left unchanged, and dividing in place keeps peak memory down.
-    weights = torch.where(weights > 1e-3, weights, 1.0)
+    # or host sync), dividing in place keeps peak memory down.
+    if weighting == "full":
+        # weights at or below threshold become 1 so those voxels are unchanged
+        weights = torch.where(weights > _WEIGHT_EPS, weights, 1.0)
+    else:  # "clamped": divide by max(w, 1)
+        weights = weights.clamp_min(1.0)
     patches_rfft /= weights
 
     patches = torch.fft.irfftn(
@@ -133,7 +144,8 @@ def _reconstruct_subvolume(
     patches = patches[..., idx[:, None, None], idx[None, :, None], idx[None, None, :]]
 
     # gridding correction, evaluated only over the kept region
-    patches = patches / _sinc2_crop(n, sidelength, device)
+    if gridding_correction:
+        patches = patches / _sinc2_crop(n, sidelength, device)
     [patches] = einops.unpack(patches, ps, "* d h w")
 
     return patches
@@ -193,6 +205,9 @@ def reconstruct_subvolume(
     output_pixel_spacing: float | None = None,
     images: torch.Tensor | None = None,
     preprocess: bool = True,
+    *,
+    weighting: Weighting = "full",
+    gridding_correction: bool = True,
     **preprocessing_kwargs: Any,
 ) -> torch.Tensor:
     """Reconstruct 3D patch(es) at location(s) in the sample.
@@ -224,6 +239,14 @@ def reconstruct_subvolume(
       output_pixel_spacing)` cycles per input pixel. Pass `low=` to set
       another cutoff, or `low=0` to remove only the mean (the previous
       default)
+    - weighting sets how the inserted Fourier data are normalised by the
+      sampling weights: "full" (default) divides by the weight wherever it
+      exceeds 1e-3, so sparsely sampled frequencies are boosted to full
+      amplitude; "clamped" divides by max(weight, 1), so frequencies sampled
+      by less than one tilt keep their lower amplitude. Networks trained on
+      clamped reconstructions (e.g. MissAlignment) need "clamped"
+    - gridding_correction, if True (default), divides the real-space result by
+      sinc^2 to undo the attenuation of linear interpolation in Fourier space
     - `**preprocessing_kwargs` are forwarded to `preprocess_tilt_series_images`,
       overriding any of its defaults (`low`, `high`, `falloff`,
       `bandpass_padding`, `subtract_background`, `normalize`) - see that
@@ -240,6 +263,8 @@ def reconstruct_subvolume(
         points_zyx,
         sidelength,
         output_pixel_spacing=output_pixel_spacing,
+        weighting=weighting,
+        gridding_correction=gridding_correction,
     )
 
 
@@ -293,6 +318,9 @@ def reconstruct_tomogram(
     blend_margin: int | None = None,
     images: torch.Tensor | None = None,
     preprocess: bool = True,
+    *,
+    weighting: Weighting = "full",
+    gridding_correction: bool = True,
     **preprocessing_kwargs: Any,
 ) -> torch.Tensor:
     """Reconstruct the full tomogram by tiling reconstructed patches in 3D.
@@ -332,6 +360,14 @@ def reconstruct_tomogram(
       / (sidelength * output_pixel_spacing)` cycles per input pixel. Pass
       `low=` to set another cutoff, or `low=0` to remove only the mean (the
       previous default)
+    - weighting sets how the inserted Fourier data are normalised by the
+      sampling weights: "full" (default) divides by the weight wherever it
+      exceeds 1e-3, so sparsely sampled frequencies are boosted to full
+      amplitude; "clamped" divides by max(weight, 1), so frequencies sampled
+      by less than one tilt keep their lower amplitude. Networks trained on
+      clamped reconstructions (e.g. MissAlignment) need "clamped"
+    - gridding_correction, if True (default), divides the real-space result by
+      sinc^2 to undo the attenuation of linear interpolation in Fourier space
     - `**preprocessing_kwargs` are forwarded to `preprocess_tilt_series_images`,
       overriding any of its defaults (`low`, `high`, `falloff`,
       `bandpass_padding`, `subtract_background`, `normalize`) - see that
@@ -397,6 +433,8 @@ def reconstruct_tomogram(
             chunk_centers_ang,
             patch_sidelength,
             output_pixel_spacing=output_pixel_spacing,
+            weighting=weighting,
+            gridding_correction=gridding_correction,
         )
         patches_batch = patches_batch * window_3d
 
