@@ -1,0 +1,66 @@
+{
+ "d3_iter1": {
+  "downsample": 3,
+  "iter": 1,
+  "n_patches": 9,
+  "tt_grad_norm": 0.051749423146247864,
+  "tt_grad_zero_tilt": 0.01618790812790394,
+  "tt_dirderiv_autograd": 0.051749423146247864,
+  "tt_dirderiv_fd": 0.0517759695649147,
+  "tt_cos(-grad, -true_err)": 0.054909054189920425,
+  "warp_grad_norm": 0.051723748445510864,
+  "warp_grad_zero_tilt": 0.016163526102900505,
+  "warp_dirderiv_autograd": 0.051723748445510864,
+  "warp_dirderiv_fd": 0.05174959823489189,
+  "warp_cos(-grad, -true_err)": 0.05436921864748001,
+  "cos(grad_tt, grad_warp)": 0.9999973773956299,
+  "tt_lbfgs": {
+   "loss_start": 13.989073753356934,
+   "loss_end": 8.245875358581543,
+   "n_evals": 25,
+   "t_s": 45.893157720565796,
+   "rms_shift_err_start_A": 83.99310302734375,
+   "rms_shift_err_end_A": 90.13863372802734
+  },
+  "warp_lbfgs": {
+   "loss_start": 13.98838996887207,
+   "loss_end": 8.251091003417969,
+   "n_evals": 25,
+   "t_s": 46.8336238861084,
+   "rms_shift_err_start_A": 83.99310302734375,
+   "rms_shift_err_end_A": 90.19230651855469
+  }
+ },
+ "d1_iter3": {
+  "downsample": 1,
+  "iter": 3,
+  "n_patches": 16,
+  "tt_grad_norm": 0.01214513834565878,
+  "tt_grad_zero_tilt": 0.001458655227907002,
+  "tt_dirderiv_autograd": 0.01214513834565878,
+  "tt_dirderiv_fd": 0.01218465156853199,
+  "tt_cos(-grad, -true_err)": -0.1333821415901184,
+  "warp_grad_norm": 0.012146578170359135,
+  "warp_grad_zero_tilt": 0.0014654207043349743,
+  "warp_dirderiv_autograd": 0.012146578170359135,
+  "warp_dirderiv_fd": 0.012187580578029156,
+  "warp_cos(-grad, -true_err)": -0.13341625034809113,
+  "cos(grad_tt, grad_warp)": 0.999980092048645,
+  "tt_lbfgs": {
+   "loss_start": 8.528180122375488,
+   "loss_end": 8.525467872619629,
+   "n_evals": 37,
+   "t_s": 110.63885688781738,
+   "rms_shift_err_start_A": 27.99770164489746,
+   "rms_shift_err_end_A": 28.00115394592285
+  },
+  "warp_lbfgs": {
+   "loss_start": 8.528109550476074,
+   "loss_end": 8.513497352600098,
+   "n_evals": 31,
+   "t_s": 94.13514018058777,
+   "rms_shift_err_start_A": 27.99770164489746,
+   "rms_shift_err_end_A": 28.01641082763672
+  }
+ }
+}

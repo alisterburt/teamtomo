@@ -1,0 +1,375 @@
+{
+ "3": {
+  "n_patches": 9,
+  "pixel": 30.0,
+  "t_warp_s": 0.5573010444641113,
+  "variants": {
+   "tt default": {
+    "corr_mean": 0.9141219258308411,
+    "corr_min": 0.9064998030662537,
+    "fsc_min": 0.7777777910232544,
+    "t_s": 0.651050329208374,
+    "scores": {
+     "1": {
+      "warp_mean": -3.7008121013641357,
+      "tt_mean": 8.371004104614258,
+      "patch_score_corr": 0.7487764358520508,
+      "patch_score_maxabsdiff": 12.840472221374512,
+      "patch_score_spread_warp": 1.367626667022705,
+      "logprec_maxabsdiff": 0.6253332495689392
+     }
+    }
+   },
+   "tt matched": {
+    "corr_mean": 1.0000442266464233,
+    "corr_min": 1.0000035762786865,
+    "fsc_min": 0.7777777910232544,
+    "t_s": 0.47794103622436523,
+    "scores": {
+     "1": {
+      "warp_mean": -3.7008121013641357,
+      "tt_mean": -3.7009637355804443,
+      "patch_score_corr": 0.9999971985816956,
+      "patch_score_maxabsdiff": 0.006117820739746094,
+      "patch_score_spread_warp": 1.367626667022705,
+      "logprec_maxabsdiff": 0.0008199214935302734
+     }
+    }
+   },
+   "tt matched + tt preproc": {
+    "corr_mean": 0.9887733459472656,
+    "corr_min": 0.9829389452934265,
+    "fsc_min": 0.555555522441864,
+    "t_s": 0.48049092292785645,
+    "scores": {
+     "1": {
+      "warp_mean": -3.7008121013641357,
+      "tt_mean": -3.541367769241333,
+      "patch_score_corr": 0.9978951215744019,
+      "patch_score_maxabsdiff": 0.2683749198913574,
+      "patch_score_spread_warp": 1.367626667022705,
+      "logprec_maxabsdiff": 0.023250937461853027
+     }
+    }
+   },
+   "tt default + tt preproc": {
+    "corr_mean": 0.9079402089118958,
+    "corr_min": 0.9025885462760925,
+    "fsc_min": 0.5555555820465088,
+    "t_s": 0.5348389148712158,
+    "scores": {
+     "1": {
+      "warp_mean": -3.7008121013641357,
+      "tt_mean": 8.459249496459961,
+      "patch_score_corr": 0.7609445452690125,
+      "patch_score_maxabsdiff": 12.948883056640625,
+      "patch_score_spread_warp": 1.367626667022705,
+      "logprec_maxabsdiff": 0.6384121775627136
+     }
+    }
+   }
+  }
+ },
+ "2": {
+  "n_patches": 16,
+  "pixel": 20.0,
+  "t_warp_s": 0.830826997756958,
+  "variants": {
+   "tt default": {
+    "corr_mean": 0.9137774109840393,
+    "corr_min": 0.9085609316825867,
+    "fsc_min": 0.375,
+    "t_s": 0.7934179306030273,
+    "scores": {
+     "2": {
+      "warp_mean": 6.4917802810668945,
+      "tt_mean": 19.979598999023438,
+      "patch_score_corr": 0.5533700585365295,
+      "patch_score_maxabsdiff": 15.413455963134766,
+      "patch_score_spread_warp": 1.9756979942321777,
+      "logprec_maxabsdiff": 0.7085992097854614
+     }
+    }
+   },
+   "tt matched": {
+    "corr_mean": 1.0000468492507935,
+    "corr_min": 1.000017523765564,
+    "fsc_min": 0.9993488788604736,
+    "t_s": 0.7444798946380615,
+    "scores": {
+     "2": {
+      "warp_mean": 6.4917802810668945,
+      "tt_mean": 6.4919915199279785,
+      "patch_score_corr": 0.9999998807907104,
+      "patch_score_maxabsdiff": 0.0031347274780273438,
+      "patch_score_spread_warp": 1.9756979942321777,
+      "logprec_maxabsdiff": 0.00021886825561523438
+     }
+    }
+   },
+   "tt matched + tt preproc": {
+    "corr_mean": 0.9989927411079407,
+    "corr_min": 0.9973976016044617,
+    "fsc_min": 0.375,
+    "t_s": 0.7443029880523682,
+    "scores": {
+     "2": {
+      "warp_mean": 6.4917802810668945,
+      "tt_mean": 6.515495300292969,
+      "patch_score_corr": 0.9998268485069275,
+      "patch_score_maxabsdiff": 0.10139894485473633,
+      "patch_score_spread_warp": 1.9756979942321777,
+      "logprec_maxabsdiff": 0.01097249984741211
+     }
+    }
+   },
+   "tt default + tt preproc": {
+    "corr_mean": 0.9124664068222046,
+    "corr_min": 0.9075964689254761,
+    "fsc_min": 0.625,
+    "t_s": 0.8348562717437744,
+    "scores": {
+     "2": {
+      "warp_mean": 6.4917802810668945,
+      "tt_mean": 19.984262466430664,
+      "patch_score_corr": 0.5543555617332458,
+      "patch_score_maxabsdiff": 15.387895584106445,
+      "patch_score_spread_warp": 1.9756979942321777,
+      "logprec_maxabsdiff": 0.7167952060699463
+     }
+    }
+   }
+  }
+ },
+ "1": {
+  "n_patches": 128,
+  "pixel": 10.0,
+  "t_warp_s": 6.634997129440308,
+  "variants": {
+   "tt default": {
+    "corr_mean": 0.9138946533203125,
+    "corr_min": 0.9088140726089478,
+    "fsc_min": 0.828125,
+    "t_s": 6.425743103027344,
+    "scores": {
+     "3": {
+      "warp_mean": 4.905270099639893,
+      "tt_mean": 2.3291666507720947,
+      "patch_score_corr": 0.8115463256835938,
+      "patch_score_maxabsdiff": 4.593491554260254,
+      "patch_score_spread_warp": 1.9738672971725464,
+      "logprec_maxabsdiff": 0.9279334545135498
+     },
+     "4": {
+      "warp_mean": 7.152634143829346,
+      "tt_mean": 4.072660446166992,
+      "patch_score_corr": 0.8209283947944641,
+      "patch_score_maxabsdiff": 5.92769718170166,
+      "patch_score_spread_warp": 1.987712025642395,
+      "logprec_maxabsdiff": 0.5703067779541016
+     },
+     "5": {
+      "warp_mean": 3.9020516872406006,
+      "tt_mean": -2.380584478378296,
+      "patch_score_corr": 0.901414155960083,
+      "patch_score_maxabsdiff": 9.228599548339844,
+      "patch_score_spread_warp": 2.4525115489959717,
+      "logprec_maxabsdiff": 0.4920647144317627
+     },
+     "6": {
+      "warp_mean": 7.225176811218262,
+      "tt_mean": 1.7888727188110352,
+      "patch_score_corr": 0.880512535572052,
+      "patch_score_maxabsdiff": 10.315698623657227,
+      "patch_score_spread_warp": 2.350156545639038,
+      "logprec_maxabsdiff": 0.40776991844177246
+     },
+     "7": {
+      "warp_mean": 6.375714302062988,
+      "tt_mean": 2.0104544162750244,
+      "patch_score_corr": 0.874175488948822,
+      "patch_score_maxabsdiff": 8.784147262573242,
+      "patch_score_spread_warp": 2.430706024169922,
+      "logprec_maxabsdiff": 0.5207667350769043
+     },
+     "8": {
+      "warp_mean": 7.39424467086792,
+      "tt_mean": 1.203884243965149,
+      "patch_score_corr": 0.901025116443634,
+      "patch_score_maxabsdiff": 11.65838623046875,
+      "patch_score_spread_warp": 2.727234363555908,
+      "logprec_maxabsdiff": 0.6145225763320923
+     }
+    }
+   },
+   "tt matched": {
+    "corr_mean": 1.0000442266464233,
+    "corr_min": 1.0000295639038086,
+    "fsc_min": 0.953125,
+    "t_s": 5.8546130657196045,
+    "scores": {
+     "3": {
+      "warp_mean": 4.905270099639893,
+      "tt_mean": 4.905152320861816,
+      "patch_score_corr": 0.9999997019767761,
+      "patch_score_maxabsdiff": 0.005334377288818359,
+      "patch_score_spread_warp": 1.9738672971725464,
+      "logprec_maxabsdiff": 0.0022406578063964844
+     },
+     "4": {
+      "warp_mean": 7.152634143829346,
+      "tt_mean": 7.152526378631592,
+      "patch_score_corr": 0.9999997615814209,
+      "patch_score_maxabsdiff": 0.0044536590576171875,
+      "patch_score_spread_warp": 1.987712025642395,
+      "logprec_maxabsdiff": 0.0022449493408203125
+     },
+     "5": {
+      "warp_mean": 3.9020516872406006,
+      "tt_mean": 3.9018068313598633,
+      "patch_score_corr": 0.9999995231628418,
+      "patch_score_maxabsdiff": 0.0077762603759765625,
+      "patch_score_spread_warp": 2.4525115489959717,
+      "logprec_maxabsdiff": 0.0030164718627929688
+     },
+     "6": {
+      "warp_mean": 7.225176811218262,
+      "tt_mean": 7.224991321563721,
+      "patch_score_corr": 0.9999994039535522,
+      "patch_score_maxabsdiff": 0.01019430160522461,
+      "patch_score_spread_warp": 2.350156545639038,
+      "logprec_maxabsdiff": 0.0025682449340820312
+     },
+     "7": {
+      "warp_mean": 6.375714302062988,
+      "tt_mean": 6.3756022453308105,
+      "patch_score_corr": 0.999998927116394,
+      "patch_score_maxabsdiff": 0.00871133804321289,
+      "patch_score_spread_warp": 2.430706024169922,
+      "logprec_maxabsdiff": 0.0024956464767456055
+     },
+     "8": {
+      "warp_mean": 7.39424467086792,
+      "tt_mean": 7.393860816955566,
+      "patch_score_corr": 0.999999463558197,
+      "patch_score_maxabsdiff": 0.015393495559692383,
+      "patch_score_spread_warp": 2.727234363555908,
+      "logprec_maxabsdiff": 0.002302408218383789
+     }
+    }
+   },
+   "tt matched + tt preproc": {
+    "corr_mean": 0.9998859167098999,
+    "corr_min": 0.999664306640625,
+    "fsc_min": 0.6875,
+    "t_s": 5.850555181503296,
+    "scores": {
+     "3": {
+      "warp_mean": 4.905270099639893,
+      "tt_mean": 4.930329322814941,
+      "patch_score_corr": 0.9998646378517151,
+      "patch_score_maxabsdiff": 0.12452173233032227,
+      "patch_score_spread_warp": 1.9738672971725464,
+      "logprec_maxabsdiff": 0.05455160140991211
+     },
+     "4": {
+      "warp_mean": 7.152634143829346,
+      "tt_mean": 7.180309772491455,
+      "patch_score_corr": 0.9998094439506531,
+      "patch_score_maxabsdiff": 0.13336944580078125,
+      "patch_score_spread_warp": 1.987712025642395,
+      "logprec_maxabsdiff": 0.049271583557128906
+     },
+     "5": {
+      "warp_mean": 3.9020516872406006,
+      "tt_mean": 3.9014410972595215,
+      "patch_score_corr": 0.9998837113380432,
+      "patch_score_maxabsdiff": 0.11911201477050781,
+      "patch_score_spread_warp": 2.4525115489959717,
+      "logprec_maxabsdiff": 0.053125858306884766
+     },
+     "6": {
+      "warp_mean": 7.225176811218262,
+      "tt_mean": 7.261173725128174,
+      "patch_score_corr": 0.9997438788414001,
+      "patch_score_maxabsdiff": 0.21144866943359375,
+      "patch_score_spread_warp": 2.350156545639038,
+      "logprec_maxabsdiff": 0.03887033462524414
+     },
+     "7": {
+      "warp_mean": 6.375714302062988,
+      "tt_mean": 6.431337356567383,
+      "patch_score_corr": 0.9996513724327087,
+      "patch_score_maxabsdiff": 0.23383331298828125,
+      "patch_score_spread_warp": 2.430706024169922,
+      "logprec_maxabsdiff": 0.04382491111755371
+     },
+     "8": {
+      "warp_mean": 7.39424467086792,
+      "tt_mean": 7.454592704772949,
+      "patch_score_corr": 0.999776303768158,
+      "patch_score_maxabsdiff": 0.23244190216064453,
+      "patch_score_spread_warp": 2.727234363555908,
+      "logprec_maxabsdiff": 0.042295217514038086
+     }
+    }
+   },
+   "tt default + tt preproc": {
+    "corr_mean": 0.9131789207458496,
+    "corr_min": 0.9080790281295776,
+    "fsc_min": 0.671875,
+    "t_s": 6.541874885559082,
+    "scores": {
+     "3": {
+      "warp_mean": 4.905270099639893,
+      "tt_mean": 2.354867696762085,
+      "patch_score_corr": 0.8115832805633545,
+      "patch_score_maxabsdiff": 4.656958103179932,
+      "patch_score_spread_warp": 1.9738672971725464,
+      "logprec_maxabsdiff": 0.9490244388580322
+     },
+     "4": {
+      "warp_mean": 7.152634143829346,
+      "tt_mean": 4.0719733238220215,
+      "patch_score_corr": 0.8203907012939453,
+      "patch_score_maxabsdiff": 5.897425651550293,
+      "patch_score_spread_warp": 1.987712025642395,
+      "logprec_maxabsdiff": 0.6002335548400879
+     },
+     "5": {
+      "warp_mean": 3.9020516872406006,
+      "tt_mean": -2.389772653579712,
+      "patch_score_corr": 0.9018154144287109,
+      "patch_score_maxabsdiff": 9.158906936645508,
+      "patch_score_spread_warp": 2.4525115489959717,
+      "logprec_maxabsdiff": 0.5199437141418457
+     },
+     "6": {
+      "warp_mean": 7.225176811218262,
+      "tt_mean": 1.821781873703003,
+      "patch_score_corr": 0.8804432153701782,
+      "patch_score_maxabsdiff": 10.240673065185547,
+      "patch_score_spread_warp": 2.350156545639038,
+      "logprec_maxabsdiff": 0.44408512115478516
+     },
+     "7": {
+      "warp_mean": 6.375714302062988,
+      "tt_mean": 2.081228256225586,
+      "patch_score_corr": 0.8740451335906982,
+      "patch_score_maxabsdiff": 8.726998329162598,
+      "patch_score_spread_warp": 2.430706024169922,
+      "logprec_maxabsdiff": 0.49902141094207764
+     },
+     "8": {
+      "warp_mean": 7.39424467086792,
+      "tt_mean": 1.2770873308181763,
+      "patch_score_corr": 0.901465892791748,
+      "patch_score_maxabsdiff": 11.577651023864746,
+      "patch_score_spread_warp": 2.727234363555908,
+      "logprec_maxabsdiff": 0.5940476655960083
+     }
+    }
+   }
+  }
+ }
+}
