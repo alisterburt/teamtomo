@@ -1,0 +1,20 @@
+{
+ "A_d3": {
+  "img_maxabs": 0.0,
+  "preproc_maxabs": 9.5367431640625e-07,
+  "loss_pkg": -3.700963441069821,
+  "loss_warpylib": -3.7008116245269775
+ },
+ "A_d2": {
+  "img_maxabs": 0.0,
+  "preproc_maxabs": 5.960464477539063e-08,
+  "loss_pkg": 6.491991082362374,
+  "loss_warpylib": 6.4917802810668945
+ },
+ "A_d1": {
+  "img_maxabs": 0.0,
+  "preproc_maxabs": 1.4901161193847656e-08,
+  "loss_pkg": 4.9051523982865595,
+  "loss_warpylib": 4.905270099639893
+ }
+}
