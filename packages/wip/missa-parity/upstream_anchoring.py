@@ -68,8 +68,10 @@ def tracer(name, optimize, get):
     return fn, rounds
 
 
-def run(name):
+def run(name, resume=False):
     raw, out = raw_stack(), {}
+    if resume:  # continue from the saved steps
+        out = torch.load(path(name), weights_only=False)
     if name == "port":
         ts = tt_tilt_series(10.0)
         get = lambda t: t.sample_translations.detach().clone()
@@ -77,7 +79,12 @@ def run(name):
         og, oi, ots = import_upstream()
         ts = None
         get = lambda t: torch.stack([t.tilt_axis_offset_y, t.tilt_axis_offset_x], -1).detach().cpu().clone()
+    prev = out[max(out)]["final"] if out else None  # (y, x)
+    if name == "port" and prev is not None:
+        ts.sample_translations = prev.clone()
     for step in PRETRAINED_SCHEDULE[:2]:
+        if step.iteration in out:
+            continue
         net, d = load_pretrained_model(step.iteration), step.downsample
         wimg, px = downsampled_images(d)
         port_images = tmlm.preprocess_images(tmlm.fourier_downsample(tmlm.crop_for_downsampling(raw, d), d))
@@ -89,9 +96,9 @@ def run(name):
         else:
             images = warp_preprocess(wimg) if name == "upstream" else port_images
             new = warp_tilt_series(wimg, px)
-            if ts is not None:
-                new.tilt_axis_offset_x = ts.tilt_axis_offset_x.clone()
-                new.tilt_axis_offset_y = ts.tilt_axis_offset_y.clone()
+            if prev is not None:
+                new.tilt_axis_offset_y = prev[:, 0].clone()
+                new.tilt_axis_offset_x = prev[:, 1].clone()
             ts = new
             pos = ots.generate_position_grid(ts.volume_dimensions_physical, px, PATCH, OVERLAP)
             model = Model(net)
@@ -102,12 +109,13 @@ def run(name):
             ts, losses = oi.run_iterative_anchoring(ts, fn, 0.5)
         out[step.iteration] = {"final": get(ts), "losses": losses, "rounds": rounds, "n_positions": len(pos),
                                "positions_zyx": pos if name == "port" else xyz_to_tt_zyx(pos)}
+        prev = out[step.iteration]["final"]
         torch.save(out, path(name))
         print(f"{name} step {step.iteration} done: {losses[0]:.4f} -> {losses[-1]:.4f}", flush=True)
 
 
 if __name__ == "__main__" and sys.argv[1] == "run":
-    run(sys.argv[2])
+    run(sys.argv[2], resume="resume" in sys.argv[3:])
 
 
 def compare():
