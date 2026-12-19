@@ -1,6 +1,7 @@
 """Tilt series geometry and point projection for cryo-ET."""
 
 from collections.abc import Callable
+from dataclasses import fields, replace
 from pathlib import Path
 
 import einops
@@ -9,6 +10,7 @@ import torch
 import torch.nn.functional as F
 from torch_affine_utils import homogenise_coordinates
 from torch_affine_utils.transforms_3d import Rx, Ry, Rz, T
+from torch_ctf import CTF
 
 LocalShiftFn = Callable[[torch.Tensor], torch.Tensor]
 
@@ -23,20 +25,15 @@ def _as_tensor(data, device: torch.device | str) -> torch.Tensor:
     return torch.as_tensor(_writable(data), device=device).float()
 
 
-def _as_optional_tensor(data, device: torch.device | str) -> torch.Tensor | None:
-    return _as_tensor(data, device) if data is not None else None
-
-
-# CTF fields: per-tilt (n_tilts,) or scalar float32 tensors, or None.
-_CTF_FIELDS = (
-    "defocus",
-    "astigmatism",
-    "astigmatism_angle",
-    "phase_shift",
-    "voltage",
-    "spherical_aberration",
-    "amplitude_contrast",
-)
+def _check_ctf(ctf: CTF, n_tilts: int) -> None:
+    """Every CTF field must be a scalar or have one value per tilt."""
+    for field in fields(ctf):
+        value = getattr(ctf, field.name)
+        if value is not None and value.shape not in ((), (n_tilts,)):
+            raise ValueError(
+                f"ctf.{field.name} has shape {tuple(value.shape)}: expected a "
+                f"scalar or one value per tilt, ({n_tilts},)"
+            )
 
 
 class TiltSeries:
@@ -97,21 +94,12 @@ class TiltSeries:
     `project_points` composes `tomo2sample` with `projection_matrices` to go
     tomogram space -> detector space (Angstroms) in one call.
 
-    CTF parameters (all optional, None when unknown; see
-    `torch_tilt_series.ctf` and docs/ctf_conventions.md):
-        defocus             : per tilt, micrometres, underfocus positive, at
-                              microscope z = 0 (plane through the tilt axis
-                              and the tomogram centre)
-        astigmatism         : per tilt, micrometres, (defocus_u - defocus_v) / 2,
-                              may be negative
-        astigmatism_angle   : per tilt, degrees, direction of defocus_u in the
-                              detector frame: 0 along x (columns), positive
-                              towards +y (rows)
-        phase_shift         : per tilt, degrees
-        voltage             : kV
-        spherical_aberration: mm
-        amplitude_contrast  : fraction
-    `calculate_defocus_at_points` and `calculate_ctf_at_points` use them.
+    `ctf` (a `torch_ctf.CTF`, or None when unknown) holds the CTF parameters,
+    each a scalar or one value per tilt, `(n_tilts,)`. `ctf.defocus_um` is the
+    defocus of each tilt at microscope z = 0, the plane through the tilt axis
+    and the tomogram centre. `calculate_defocus_at_points` and
+    `calculate_ctf_at_points` use it; see `torch_tilt_series.ctf` and
+    docs/ctf_conventions.md.
     """
 
     def __init__(
@@ -127,13 +115,7 @@ class TiltSeries:
         image_path: Path | str | None = None,
         image_indices: torch.Tensor | np.ndarray | None = None,
         pixel_spacing: float | None = None,
-        defocus: torch.Tensor | float | None = None,
-        astigmatism: torch.Tensor | float | None = None,
-        astigmatism_angle: torch.Tensor | float | None = None,
-        phase_shift: torch.Tensor | float | None = None,
-        voltage: torch.Tensor | float | None = None,
-        spherical_aberration: torch.Tensor | float | None = None,
-        amplitude_contrast: torch.Tensor | float | None = None,
+        ctf: CTF | None = None,
         device: torch.device | str = "cpu",
     ):
         self.tilt_angles = _as_tensor(tilt_angles, device)
@@ -164,15 +146,20 @@ class TiltSeries:
             else None
         )
         self._pixel_spacing = pixel_spacing
-        # CTF parameters (see class docstring), each a tensor or None.
-        self.defocus = _as_optional_tensor(defocus, device)
-        self.astigmatism = _as_optional_tensor(astigmatism, device)
-        self.astigmatism_angle = _as_optional_tensor(astigmatism_angle, device)
-        self.phase_shift = _as_optional_tensor(phase_shift, device)
-        self.voltage = _as_optional_tensor(voltage, device)
-        self.spherical_aberration = _as_optional_tensor(spherical_aberration, device)
-        self.amplitude_contrast = _as_optional_tensor(amplitude_contrast, device)
         self.device = device
+        self.ctf = ctf  # checked and moved to the device; see class docstring
+
+    @property
+    def ctf(self) -> CTF | None:
+        """CTF parameters, each a scalar or one value per tilt, or None."""
+        return self._ctf
+
+    @ctf.setter
+    def ctf(self, value: CTF | None) -> None:
+        if value is not None:
+            _check_ctf(value, n_tilts=len(self.tilt_angles))
+            value = value.to(self.device)
+        self._ctf = value
 
     @property
     def pixel_spacing(self) -> float:
@@ -193,7 +180,7 @@ class TiltSeries:
         """A new TiltSeries with detached, cloned tensors.
 
         Geometry tensors and image_indices are cloned, so changing the copy in
-        place leaves this series untouched (CTF tensors included). The
+        place leaves this series untouched (the CTF's included). The
         local_shifts and local_shifts_2d models are shared, not copied.
         """
         return TiltSeries(
@@ -211,11 +198,18 @@ class TiltSeries:
             ),
             pixel_spacing=self._pixel_spacing,
             device=self.device,
-            **{
-                name: (value.detach().clone() if value is not None else None)
-                for name in _CTF_FIELDS
-                for value in [getattr(self, name)]
-            },
+            ctf=(
+                replace(
+                    self.ctf,
+                    **{
+                        field.name: value.detach().clone()
+                        for field in fields(self.ctf)
+                        if (value := getattr(self.ctf, field.name)) is not None
+                    },
+                )
+                if self.ctf is not None
+                else None
+            ),
         )
 
     @property
@@ -306,10 +300,8 @@ class TiltSeries:
         self.x_tilts = self.x_tilts.to(device)
         self.sample2levelled = self.sample2levelled.to(device)
         self.levelled2tomo = self.levelled2tomo.to(device)
-        for name in _CTF_FIELDS:
-            value = getattr(self, name)
-            if value is not None:
-                setattr(self, name, value.to(device))
+        if self.ctf is not None:
+            self.ctf = self.ctf.to(device)
 
     def tomo2sample_points(self, points_zyx: torch.Tensor) -> torch.Tensor:
         """Map tomogram-space points to (deformed) sample space, in Angstroms.
