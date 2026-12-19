@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+title: "torch-subtract-microtubules-tilt-series"
+message: >-
+  If you use this software, please cite the work it builds on (see references):
+  mt-subtract (So-Last), the lattice subtraction method (Chai et al. 2022) and,
+  if the microtubules were segmented with it, easymode (So-Last et al. 2026).
+type: software
+license: BSD-3-Clause
+repository-code: "https://github.com/teamtomo/teamtomo"
+authors:
+  - name: TeamTomo Developers
+references:
+  - type: software
+    title: mt-subtract
+    url: "https://github.com/mgflast/mt-subtract"
+    authors:
+      - family-names: So-Last
+        given-names: Mart G. F.
+  - type: article
+    title: "Multi-curve fitting and tubulin-lattice signal removal for structure determination of large microtubule-based motors"
+    journal: Journal of Structural Biology
+    year: 2022
+    doi: 10.1016/j.jsb.2022.107897
+    authors:
+      - family-names: Chai
+        given-names: Pengxin
+      - family-names: Rao
+      - family-names: Zhang
+        given-names: Kai
+  - type: article
+    title: "Easymode: general pretrained networks for cellular cryo-ET enable flexible approaches to subtomogram averaging"
+    journal: bioRxiv
+    year: 2026
+    doi: 10.64898/2026.05.19.726344
+    authors:
+      - family-names: So-Last
+        given-names: Mart G. F.
+      - family-names: Burt
+        given-names: Alister
+      - family-names: Hale
+        given-names: Thomas
+      - family-names: Allegretti
+        given-names: Matteo

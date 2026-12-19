@@ -48,6 +48,7 @@ members = [
     "torch-structure-manipulation",
     "torch-subpixel-crop",
     "torch-subtract-membranes-tilt-series",
+    "torch-subtract-microtubules-tilt-series",
     "torch-tilt-series",
     "torch-tiltxcorr",
     "torch-transform-image",
@@ -6003,6 +6004,60 @@ requires-dist = [
     { name = "scipy" },
     { name = "torch" },
     { name = "torch-cubic-spline-grids", editable = "packages/primitives/torch-cubic-spline-grids" },
+    { name = "torch-tilt-series", editable = "packages/primitives/torch-tilt-series" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ipython" },
+    { name = "mypy" },
+    { name = "pdbpp" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "rich" },
+    { name = "ruff" },
+]
+test = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+
+[[package]]
+name = "torch-subtract-microtubules-tilt-series"
+source = { editable = "packages/wip/torch-subtract-microtubules-tilt-series" }
+dependencies = [
+    { name = "numpy" },
+    { name = "scipy" },
+    { name = "torch" },
+    { name = "torch-cubic-spline-grids" },
+    { name = "torch-subtract-membranes-tilt-series" },
+    { name = "torch-tilt-series" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "ipython" },
+    { name = "mypy" },
+    { name = "pdbpp" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "rich" },
+    { name = "ruff" },
+]
+test = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy" },
+    { name = "scipy" },
+    { name = "torch" },
+    { name = "torch-cubic-spline-grids", editable = "packages/primitives/torch-cubic-spline-grids" },
+    { name = "torch-subtract-membranes-tilt-series", editable = "packages/wip/torch-subtract-membranes-tilt-series" },
     { name = "torch-tilt-series", editable = "packages/primitives/torch-tilt-series" },
 ]
 
