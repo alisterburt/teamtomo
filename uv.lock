@@ -45,6 +45,7 @@ members = [
     "torch-scattering",
     "torch-segment-micrograph",
     "torch-segment-tomogram",
+    "torch-select-tilts",
     "torch-so3",
     "torch-structure-manipulation",
     "torch-subpixel-crop",
@@ -4117,6 +4118,7 @@ dependencies = [
     { name = "torch-scattering" },
     { name = "torch-segment-micrograph" },
     { name = "torch-segment-tomogram" },
+    { name = "torch-select-tilts" },
     { name = "torch-so3" },
     { name = "torch-structure-manipulation" },
     { name = "torch-subpixel-crop" },
@@ -4192,6 +4194,7 @@ requires-dist = [
     { name = "torch-scattering", editable = "packages/primitives/torch-scattering" },
     { name = "torch-segment-micrograph", editable = "packages/algorithms/torch-segment-micrograph" },
     { name = "torch-segment-tomogram", editable = "packages/algorithms/torch-segment-tomogram" },
+    { name = "torch-select-tilts", editable = "packages/algorithms/torch-select-tilts" },
     { name = "torch-so3", editable = "packages/primitives/torch-so3" },
     { name = "torch-structure-manipulation", editable = "packages/primitives/torch-structure-manipulation" },
     { name = "torch-subpixel-crop", editable = "packages/primitives/torch-subpixel-crop" },
@@ -5844,6 +5847,58 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.3" },
     { name = "pooch" },
     { name = "torch" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ipython" },
+    { name = "mypy" },
+    { name = "pdbpp" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "rich" },
+    { name = "ruff" },
+]
+test = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+
+[[package]]
+name = "torch-select-tilts"
+source = { editable = "packages/algorithms/torch-select-tilts" }
+dependencies = [
+    { name = "h5py" },
+    { name = "numpy" },
+    { name = "pooch" },
+    { name = "torch" },
+    { name = "torch-fourier-rescale" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "ipython" },
+    { name = "mypy" },
+    { name = "pdbpp" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "rich" },
+    { name = "ruff" },
+]
+test = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "h5py" },
+    { name = "numpy", specifier = ">=2.3" },
+    { name = "pooch" },
+    { name = "torch" },
+    { name = "torch-fourier-rescale", editable = "packages/primitives/torch-fourier-rescale" },
 ]
 
 [package.metadata.requires-dev]
