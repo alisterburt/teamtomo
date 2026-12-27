@@ -1,3 +1,5 @@
+import dataclasses
+
 import pytest
 import torch
 from torch_estimate_tomogram_misalignment import MisalignmentScorer
@@ -16,6 +18,7 @@ from torch_tsa_minimize_learned_misalignment import (
     patch_positions,
     patch_scores,
     preprocess_images,
+    prune_patches,
     run_anchoring,
 )
 from torch_tsa_minimize_learned_misalignment._geometry import recentre
@@ -246,3 +249,37 @@ def test_minimize_rejects_wrong_pixel_spacing():
         minimize_learned_misalignment(
             ts, torch.randn(9, 32, 32), sample_thickness=100.0
         )
+
+
+def _loss_and_grad(ts, problem):
+    t = ts.copy()
+    delta = torch.zeros_like(t.sample_translations, requires_grad=True)
+    t.sample_translations = t.sample_translations + delta
+    return evaluate(t, problem), delta.grad
+
+
+def test_chunk_size_changes_neither_loss_nor_gradient():
+    ts = make_tilt_series()
+    loss, grad = _loss_and_grad(ts, make_problem(ts, batch_size=8))
+    for chunk in (3, 16):
+        problem = dataclasses.replace(make_problem(ts, batch_size=8), chunk_size=chunk)
+        chunked_loss, chunked_grad = _loss_and_grad(ts, problem)
+        assert chunked_loss == pytest.approx(loss, rel=1e-5)
+        torch.testing.assert_close(chunked_grad, grad, rtol=1e-4, atol=1e-7)
+
+
+def test_prune_patches_keeps_precise_patches_and_their_gradient_weights():
+    ts = make_tilt_series()
+    problem = make_problem(ts, batch_size=8)
+    assert prune_patches(ts, problem, 1.0).positions is problem.positions
+    _, lp = patch_scores(ts, problem)
+    p = lp.double().exp()
+    pruned = prune_patches(ts, problem, 0.5)
+    kept = (problem.positions[:, None] == pruned.positions[None]).all(-1).any(1)
+    assert 0 < kept.sum() < len(p)
+    assert p[kept].sum() >= 0.5 * p.sum()
+    assert p[kept].min() >= p[~kept].max()
+    weights = problem.patch_gradient_weights()
+    torch.testing.assert_close(pruned.gradient_weights, weights[kept])
+    with pytest.raises(ValueError):
+        prune_patches(ts, problem, 0.0)

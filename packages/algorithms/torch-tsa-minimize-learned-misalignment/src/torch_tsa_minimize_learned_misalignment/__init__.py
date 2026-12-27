@@ -29,6 +29,7 @@ from torch_tsa_minimize_learned_misalignment._objective import (
     ScoringProblem,
     evaluate,
     patch_scores,
+    prune_patches,
 )
 from torch_tsa_minimize_learned_misalignment._optimize import (
     optimize_global,
@@ -58,5 +59,6 @@ __all__ = [
     "patch_positions",
     "patch_scores",
     "preprocess_images",
+    "prune_patches",
     "run_anchoring",
 ]
