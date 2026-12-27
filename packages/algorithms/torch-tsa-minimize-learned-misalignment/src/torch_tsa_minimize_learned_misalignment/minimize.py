@@ -20,6 +20,7 @@ from torch_tsa_minimize_learned_misalignment._images import (
 from torch_tsa_minimize_learned_misalignment._objective import (
     ScoringProblem,
     prune_patches,
+    select_sample_patches,
 )
 from torch_tsa_minimize_learned_misalignment._optimize import (
     optimize_global,
@@ -108,6 +109,8 @@ def minimize_learned_misalignment(
     precision_kept: float = 1.0,
     lbfgs_options: dict | None = None,
     anchoring_tilts_per_round: int = 1,
+    sample_mask: torch.Tensor | None = None,
+    min_sample_fraction: float = 0.1,
     models: dict[int, MisalignmentScorer] | None = None,
     device: torch.device | str | None = None,
     callback: Callable[[int, Step, TiltSeries, list[float]], None] | None = None,
@@ -151,6 +154,15 @@ def minimize_learned_misalignment(
     anchoring_tilts_per_round: int
         Tilts per side added to the trusted set per anchoring round
         (upstream: 1).
+    sample_mask: torch.Tensor or None
+        ``(d, h, w)`` map in ``[0, 1]`` (1 = sample) over the tomogram that
+        ``sample_thickness`` and the image field of view define, at any pixel
+        spacing, in the frame of ``tilt_series`` (e.g. a segmentation of a
+        tomogram reconstructed with it). Patches with less than
+        ``min_sample_fraction`` of their box marked as sample are not used.
+        ``None`` (the default) uses every patch.
+    min_sample_fraction: float
+        See ``sample_mask``.
     models: dict[int, MisalignmentScorer] or None
         Networks by iteration; missing ones are loaded with
         `torch_estimate_tomogram_misalignment.load_pretrained_model`.
@@ -209,6 +221,10 @@ def minimize_learned_misalignment(
             batch_size=batch_size,
             chunk_size=chunk_size,
         )
+        if sample_mask is not None:
+            problem = select_sample_patches(
+                problem, sample_mask, volume_shape, min_sample_fraction
+            )
 
         def optimize(ts: TiltSeries, problem: ScoringProblem = problem):
             pruned = prune_patches(ts, problem, precision_kept)

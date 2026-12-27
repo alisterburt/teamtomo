@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 import torch
 from torch_reconstruct_tomogram.reconstruct import _reconstruct_subvolume
 
+from torch_tsa_minimize_learned_misalignment._geometry import patch_sample_fractions
+
 if TYPE_CHECKING:
     from torch_estimate_tomogram_misalignment import MisalignmentScorer
     from torch_tilt_series import TiltSeries
@@ -215,4 +217,51 @@ def prune_patches(
         problem,
         positions=problem.positions[keep.to(problem.positions.device)],
         gradient_weights=weights[keep],
+    )
+
+
+def select_sample_patches(
+    problem: ScoringProblem,
+    sample_mask: torch.Tensor,
+    volume_shape: tuple[float, float, float],
+    min_sample_fraction: float,
+) -> ScoringProblem:
+    """The problem restricted to patches that a sample mask says hold sample.
+
+    A patch is kept if at least ``min_sample_fraction`` of its box is sample
+    (`patch_sample_fractions`). Kept patches keep their original gradient
+    weights, as in `prune_patches`.
+
+    Parameters
+    ----------
+    problem: ScoringProblem
+        The full problem.
+    sample_mask: torch.Tensor
+        ``(d, h, w)`` values in ``[0, 1]`` (1 = sample) covering
+        ``volume_shape``, at any pixel spacing.
+    volume_shape: tuple[float, float, float]
+        ``(d, h, w)`` extent in Å the mask and patch grid cover.
+    min_sample_fraction: float
+        Smallest fraction of a patch's box that must be sample.
+
+    Returns
+    -------
+    problem: ScoringProblem
+        A problem with the kept patches, in their original order.
+    """
+    fractions = patch_sample_fractions(
+        sample_mask,
+        volume_shape,
+        problem.positions,
+        problem.patch_size * problem.pixel_spacing,
+    )
+    keep = (fractions >= min_sample_fraction).nonzero()[:, 0]
+    if len(keep) == 0:
+        raise ValueError(
+            f"no patch has a sample fraction of at least {min_sample_fraction} "
+            f"(largest {fractions.max().item():.3f}); check the mask's frame"
+        )
+    weights = problem.patch_gradient_weights().to(problem.positions.device)
+    return replace(
+        problem, positions=problem.positions[keep], gradient_weights=weights[keep]
     )
