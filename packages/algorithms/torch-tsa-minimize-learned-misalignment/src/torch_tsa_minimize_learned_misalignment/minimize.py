@@ -159,7 +159,8 @@ def minimize_learned_misalignment(
         ``sample_thickness`` and the image field of view define, at any pixel
         spacing, in the frame of ``tilt_series`` (e.g. a segmentation of a
         tomogram reconstructed with it). Patches with less than
-        ``min_sample_fraction`` of their box marked as sample are not used.
+        ``min_sample_fraction`` of their box (the part inside that tomogram)
+        marked as sample are not used.
         ``None`` (the default) uses every patch.
     min_sample_fraction: float
         See ``sample_mask``.

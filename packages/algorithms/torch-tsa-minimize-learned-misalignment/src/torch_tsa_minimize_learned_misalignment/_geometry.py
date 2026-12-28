@@ -67,11 +67,12 @@ def patch_sample_fractions(
     patch_extent: float,
     samples_per_axis: int = 8,
 ) -> torch.Tensor:
-    """Fraction of each patch's box that a sample mask marks as sample.
+    """Fraction of each patch's box inside the volume that is sample.
 
     The mask is read with trilinear interpolation at ``samples_per_axis**3``
-    points spread evenly through each box and averaged; points outside the
-    volume count as no sample.
+    points spread evenly through each box and averaged over the points inside
+    the volume: the mask says nothing about the rest, which coarse patches
+    taller than a thin sample mostly are. A box entirely outside gets 0.
 
     Parameters
     ----------
@@ -90,7 +91,8 @@ def patch_sample_fractions(
     Returns
     -------
     fractions: torch.Tensor
-        ``(n,)`` mean mask value over each patch's box.
+        ``(n,)`` mean mask value over the part of each patch's box inside
+        the volume.
     """
     if sample_mask.ndim != 3:
         raise ValueError(
@@ -108,10 +110,11 @@ def patch_sample_fractions(
         mask[None, None],
         grid[None, :, :, None],
         mode="bilinear",  # trilinear for 5D input
-        padding_mode="zeros",
+        padding_mode="border",
         align_corners=False,
-    )  # (1, 1, n, k^3, 1)
-    return values[0, 0, :, :, 0].mean(-1)
+    )[0, 0, :, :, 0]  # (n, k^3)
+    inside = (grid.abs() <= 1).all(-1).float()
+    return (values * inside).sum(-1) / inside.sum(-1).clamp(min=1)
 
 
 def _cardinal_grids(n: int) -> tuple[CubicBSplineGrid1d, ...]:

@@ -296,11 +296,12 @@ def test_patch_sample_fractions_reads_the_mask_in_the_volume_frame():
         [[0.0, 0.0, 100.0], [0.0, 0.0, -100.0], [0.0, 0.0, 0.0], [0.0, 100.0, 200.0]]
     )
     fractions = patch_sample_fractions(mask, volume, positions, patch_extent=80.0)
-    # the last box is half outside the volume, which counts as no sample
-    # (up to interpolation over the mask's last half voxel)
+    # the last box is half outside the volume; only its inside half counts
     torch.testing.assert_close(
-        fractions, torch.tensor([1.0, 0.0, 0.5, 0.5]), atol=0.05, rtol=0
+        fractions, torch.tensor([1.0, 0.0, 0.5, 1.0]), atol=0.05, rtol=0
     )
+    outside = torch.tensor([[0.0, 0.0, 500.0]])
+    assert patch_sample_fractions(mask, volume, outside, patch_extent=80.0) == 0
 
 
 def test_select_sample_patches_keeps_masked_patches_and_their_weights():
