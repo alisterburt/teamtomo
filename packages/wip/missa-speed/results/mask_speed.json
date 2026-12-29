@@ -1,0 +1,86 @@
+[
+ {
+  "pixel": 30.0,
+  "min_sample_fraction": null,
+  "patches": 9,
+  "of": 9,
+  "eval_s": 0.331
+ },
+ {
+  "pixel": 30.0,
+  "min_sample_fraction": 0.1,
+  "patches": 9,
+  "of": 9,
+  "eval_s": 0.329
+ },
+ {
+  "pixel": 30.0,
+  "min_sample_fraction": 0.25,
+  "patches": 7,
+  "of": 9,
+  "eval_s": 0.257
+ },
+ {
+  "pixel": 30.0,
+  "min_sample_fraction": 0.5,
+  "patches": 5,
+  "of": 9,
+  "eval_s": 0.186
+ },
+ {
+  "pixel": 20.0,
+  "min_sample_fraction": null,
+  "patches": 16,
+  "of": 16,
+  "eval_s": 0.589
+ },
+ {
+  "pixel": 20.0,
+  "min_sample_fraction": 0.1,
+  "patches": 15,
+  "of": 16,
+  "eval_s": 0.63
+ },
+ {
+  "pixel": 20.0,
+  "min_sample_fraction": 0.25,
+  "patches": 11,
+  "of": 16,
+  "eval_s": 0.398
+ },
+ {
+  "pixel": 20.0,
+  "min_sample_fraction": 0.5,
+  "patches": 8,
+  "of": 16,
+  "eval_s": 0.294
+ },
+ {
+  "pixel": 10.0,
+  "min_sample_fraction": null,
+  "patches": 128,
+  "of": 128,
+  "eval_s": 5.762
+ },
+ {
+  "pixel": 10.0,
+  "min_sample_fraction": 0.1,
+  "patches": 100,
+  "of": 128,
+  "eval_s": 4.636
+ },
+ {
+  "pixel": 10.0,
+  "min_sample_fraction": 0.25,
+  "patches": 88,
+  "of": 128,
+  "eval_s": 3.808
+ },
+ {
+  "pixel": 10.0,
+  "min_sample_fraction": 0.5,
+  "patches": 60,
+  "of": 128,
+  "eval_s": 2.657
+ }
+]
